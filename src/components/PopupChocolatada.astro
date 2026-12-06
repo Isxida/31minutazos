@@ -1,0 +1,48 @@
+---
+// Pop-up con el flyer de la Chocolatada Minutera. Se abre solo una vez por sesión.
+import { Image } from 'astro:assets';
+import flyer from '../assets/chocolatada.webp';
+import { evento } from '../data/evento';
+---
+<dialog id="choco" class="choco" aria-label="Chocolatada Minutera">
+  <button class="choco-x" type="button" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <!-- lazy: mientras el diálogo está cerrado la imagen no se descarga -->
+  <Image class="choco-img" src={flyer} alt={evento.chocolatada.alt} widths={[480, 720]} sizes="(min-width: 600px) 480px, 92vw" loading="lazy" />
+  <a class="choco-btn" href={evento.chocolatada.formulario} target="_blank" rel="noopener">Regístrate en el formulario</a>
+</dialog>
+
+<script>
+  const d = document.getElementById('choco') as HTMLDialogElement;
+  d.addEventListener('click', (e) => {
+    // Cierra con la X o al tocar fuera de la imagen (el fondo del diálogo).
+    if (e.target === d || (e.target as HTMLElement).closest('[data-cerrar]')) d.close();
+  });
+  let visto = false;
+  try { visto = sessionStorage.getItem('choco') === '1'; } catch { /* sin storage: se muestra siempre */ }
+  if (!visto) {
+    setTimeout(() => {
+      d.showModal();
+      try { sessionStorage.setItem('choco', '1'); } catch { /* ignorado */ }
+    }, 1200);
+  }
+</script>
+
+<style is:global>
+  .choco { width: min(92vw, 480px); max-height: 94dvh; padding: 0; border: 0; border-radius: 24px; background: transparent; overflow: visible; margin: auto;
+    animation: choco-in .35s cubic-bezier(.2, 1.3, .4, 1); }
+  .choco::backdrop { background: rgba(35, 31, 32, .78); }
+  .choco-img { display: block; width: 100%; height: auto; max-height: calc(94dvh - 76px); object-fit: contain; border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+  .choco-btn { display: flex; justify-content: center; margin-top: 14px; padding: 13px 24px; border: 2px solid #c99700; border-radius: 9999px; background: #ffc800; color: #3c3c3c;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: .06em; line-height: 1.5; text-align: center; text-transform: uppercase; text-decoration: none; box-shadow: 0 4px 0 #c99700; transition: translate .08s, box-shadow .08s; }
+  .choco-btn:active { translate: 0 4px; box-shadow: 0 0 0 #c99700; }
+  .choco-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .choco-x { position: absolute; top: -14px; right: -14px; z-index: 2; width: 44px; height: 44px; padding: 12px; border: 0; border-radius: 50%; cursor: pointer;
+    background: #fffbe6; color: #231f20; box-shadow: 0 4px 0 #d9d2bd, 0 6px 14px rgba(0, 0, 0, .35); }
+  .choco-x:active { translate: 0 3px; box-shadow: 0 1px 0 #d9d2bd; }
+  .choco-x:focus-visible { outline: 3px solid #ffc800; outline-offset: 3px; }
+  .choco-x svg { display: block; width: 100%; height: 100%; }
+  @keyframes choco-in { from { opacity: 0; scale: .85; } }
+  @media (prefers-reduced-motion: reduce) { .choco { animation: none; } }
+</style>

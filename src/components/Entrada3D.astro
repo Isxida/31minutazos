@@ -5,7 +5,7 @@ import logo from '../assets/logo31.png';
 import titeres from '../assets/titeres.png';
 import { evento } from '../data/evento';
 
-const fechas = [...evento.fechasAgotadas, evento.fechaPrincipal].sort();
+const fechas = evento.fechasNuevas;
 const ORDEN = ['Primera', 'Segunda', 'Tercera', 'Cuarta'];
 // Aspecto de cada zona en el mapa, en el mismo orden que evento.zonas.
 const VIS = [

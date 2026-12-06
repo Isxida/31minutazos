@@ -7,9 +7,11 @@ import mono from '../assets/guaripolo.png';
 import logo from '../assets/logo31.png';
 import tituloFc from '../assets/titulo-fc.png';
 import titeres from '../assets/titeres.png';
+import recuerdo from '../assets/reunion.webp';
 import { evento } from '../data/evento';
 import Entrada3D from '../components/Entrada3D.astro';
 import Decoracion from '../components/Decoracion.astro';
+import PopupChocolatada from '../components/PopupChocolatada.astro';
 ---
 <html lang="es">
 <head>
@@ -38,14 +40,30 @@ import Decoracion from '../components/Decoracion.astro';
       <span class="tag">{evento.etiqueta}</span>
     </h1>
     <section class="info" aria-label="Fechas y lugar">
+      <p class="reprog">Fechas reprogramadas · {evento.anio}</p>
       <p class="ciudad">{evento.ciudad}</p>
       <p class="lugar">{evento.lugar}</p>
-      <p class="fecha-main">{evento.fechaPrincipal}</p>
-      <ul class="agotadas">
-        {evento.fechasAgotadas.map((f) => (
-          <li class="agotada"><span class="dia">{f}</span><span class="sello">Agotado</span></li>
+      <div class="fechas-fila">
+      <ul class="fechas">
+        {evento.fechasNuevas.map((nueva, i) => (
+          <li class="fecha-par">
+            <s class="vieja">{evento.fechasAnteriores[i]}<i class="rayon" aria-hidden="true"></i></s>
+            <span class="nueva"><b>{nueva.split(' ')[0]}</b>{nueva.split(' ').slice(1).join(' ')}</span>
+            <small class="nueva-tag">Nueva fecha</small>
+          </li>
         ))}
       </ul>
+      <a class="recuerdo" href={evento.recuerdo.href} target="_blank" rel="noopener">
+        <svg class="chispa chispa1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg><svg class="chispa chispa2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg><svg class="chispa chispa3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+        <span class="recuerdo-carta">
+          <span class="recuerdo-foto-wrap">
+            <Image class="recuerdo-foto" src={recuerdo} alt="" widths={[240, 480]} sizes="(min-width: 560px) 220px, 62vw" loading="lazy" />
+            <i class="recuerdo-brillo" aria-hidden="true"></i>
+          </span>
+          <span class="recuerdo-txt">{evento.recuerdo.texto}</span>
+        </span>
+      </a>
+      </div>
     </section>
     <nav class="botones">
       {evento.botones.map((b, i) => (
@@ -58,6 +76,7 @@ import Decoracion from '../components/Decoracion.astro';
     <Image class="titeres" src={titeres} alt="Los títeres de 31 Minutos" widths={[480, 825]} sizes="(min-width: 900px) 820px, 100vw" loading="eager" />
   </main>
   <Entrada3D />
+  <PopupChocolatada />
   <audio id="musica" src="/musica.mp3" loop preload="none"></audio>
 
   <script>
@@ -73,12 +92,12 @@ import Decoracion from '../components/Decoracion.astro';
         .from('.linea', { yPercent: -250, opacity: 0, duration: 1.1, stagger: 0.18 }, 0.5)
         .from('.tag', { scale: 0, rotation: 8, duration: 0.7, ease: 'back.out(2.5)' }, '>-0.5')
         .from('.info', { yPercent: 30, opacity: 0, scale: 0.9, duration: 0.7, ease: 'power3.out' }, '>-0.2')
-        .from('.fecha-main', { scale: 0.7, opacity: 0, duration: 0.6, ease: 'back.out(2)' }, '>-0.3')
-        .from('.agotada .dia', { opacity: 0, y: 10, duration: 0.4, stagger: 0.1 }, '>-0.1')
-        // "Oh no": el sello cae con golpe y la fecha se sacude.
-        .from('.sello', { scale: 3, opacity: 0, rotation: 0, duration: 0.35, stagger: 0.35, ease: 'power4.in' }, '>0.1')
-        .to('.agotada', { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.4, stagger: 0.35, ease: 'none' }, '<0.3')
-        .to('.agotada .dia', { opacity: 0.55, duration: 0.3, stagger: 0.35 }, '<')
+        .from('.fecha-par', { opacity: 0, y: 10, duration: 0.4, stagger: 0.1, ease: 'power2.out' }, '>-0.1')
+        // Cada fecha vieja se tacha con una raya que se dibuja, y la nueva aparece al lado.
+        .from('.rayon', { scaleX: 0, duration: 0.4, stagger: 0.3, ease: 'power3.inOut' }, '>0.2')
+        .from('.nueva', { scale: 0, opacity: 0, duration: 0.5, stagger: 0.3, ease: 'back.out(2.2)' }, '<0.25')
+        .from('.nueva-tag', { opacity: 0, y: 6, duration: 0.3, stagger: 0.3, ease: 'power2.out' }, '<0.2')
+        .from('.recuerdo', { opacity: 0, scale: 0.6, duration: 0.6, ease: 'back.out(2)' }, '<0.2')
         .from('.btn, .btn3d', { opacity: 0, scale: 0.6, duration: 0.6, stagger: 0.12, ease: 'back.out(2)' }, '>-0.3')
         .from('.titeres', { yPercent: 105, duration: 1.1, ease: 'back.out(1.2)' }, '<');
     }
@@ -112,12 +131,33 @@ import Decoracion from '../components/Decoracion.astro';
       width: min(100%, 640px); margin-top: 3vh; padding: 1rem 1rem 1.1rem; border-radius: 1rem; box-shadow: 0 10px 24px rgba(35,31,32,.28); z-index: 2; }
     .ciudad { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1; }
     .lugar { font-size: clamp(.95rem, 3.6vw, 1.3rem); letter-spacing: .02em; margin-top: .3rem; }
-    .fecha-main { color: #1a54b8; font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1.1; margin-top: .35rem; }
-    .agotadas { list-style: none; padding: 0; margin-top: .5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; }
-    .agotada { position: relative; font-size: clamp(.9rem, 3.4vw, 1.2rem); }
-    .sello { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; rotate: -8deg; white-space: nowrap; font-size: .8em; line-height: 1;
-      color: #fff; background: #d0021b; border: 2px solid #fff; border-radius: .2em; padding: .12em .4em; letter-spacing: .05em; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-    .agotada:nth-child(2) .sello { rotate: 5deg; }
+    .reprog { margin: -1rem -1rem .9rem; padding: .5rem .75rem; background: #b4d433; border-radius: 1rem 1rem 0 0; font-size: clamp(.95rem, 3.8vw, 1.25rem); letter-spacing: .03em; line-height: 1.1; }
+    .fechas { list-style: none; padding: 0; margin-top: .9rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem .6rem; }
+    .fechas-fila { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; margin-top: .9rem; }
+    .fechas-fila .fechas { margin-top: 0; width: 100%; }
+    @media (min-width: 560px) { .fechas-fila { flex-direction: row; } .fechas-fila .fechas { flex: 1 1 0; } }
+    /* Tarjeta de fotos: inclinada, con barrido de brillo y chispas que titilan */
+    .recuerdo { position: relative; display: block; flex: none; width: min(62%, 220px); rotate: -3deg; text-decoration: none; color: #fff; transition: translate .15s; }
+    .recuerdo:hover, .recuerdo:focus-visible { translate: 0 -4px; }
+    .recuerdo:focus-visible { outline: 3px solid #fff; outline-offset: 6px; border-radius: 18px; }
+    .recuerdo-carta { display: block; overflow: hidden; border: 3px solid #fff; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #b9a24a, 0 10px 20px rgba(35, 31, 32, .3); }
+    .recuerdo-foto-wrap { position: relative; display: block; overflow: hidden; }
+    .recuerdo-foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+    .recuerdo-brillo { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .6) 50%, transparent 65%); transform: translateX(-120%); animation: brillo 3.2s ease-in-out infinite; pointer-events: none; }
+    .recuerdo-txt { display: block; padding: .5rem .6rem; background: #e3001b; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .82rem; letter-spacing: .05em; line-height: 1.2; text-align: center; text-transform: uppercase; }
+    .chispa { position: absolute; z-index: 2; width: 24px; height: 24px; fill: #fff; pointer-events: none; animation: chispa 1.9s ease-in-out infinite; }
+    .chispa1 { top: -12px; right: -10px; }
+    .chispa2 { top: 38%; left: -14px; width: 18px; height: 18px; animation-delay: -.6s; }
+    .chispa3 { bottom: 22%; right: -12px; width: 16px; height: 16px; animation-delay: -1.2s; }
+    @keyframes chispa { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .chispa { animation: none; } .recuerdo-brillo { display: none; } .recuerdo { transition: none; } }
+    .fecha-par { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+    .vieja { position: relative; display: inline-block; text-decoration: none; font-size: clamp(.8rem, 3vw, .95rem); color: #5a5047; }
+    /* La raya roja que tacha la fecha vieja; GSAP la dibuja de izquierda a derecha */
+    .rayon { position: absolute; left: -3%; right: -3%; top: 50%; height: .16em; margin-top: -.08em; background: #d0021b; border-radius: 9999px; rotate: -1.5deg; transform-origin: left center; }
+    .nueva { color: #1a54b8; text-align: center; line-height: 1; font-size: clamp(.9rem, 3.4vw, 1.1rem); }
+    .nueva b { display: block; font-weight: 400; font-size: clamp(2.4rem, 10vw, 3.2rem); line-height: .95; }
+    .nueva-tag { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .68rem; letter-spacing: .06em; background: #b4d433; color: var(--negro); padding: .1rem .55rem; border-radius: 9999px; }
     .marca { position: relative; width: min(84vw, 480px); margin-top: 7vh; }
     .fan { display: block; position: relative; width: 100%; height: auto; }
     /* El logo se acomoda en el hueco del título, al lado del "31", y el texto lo pisa un poco */
